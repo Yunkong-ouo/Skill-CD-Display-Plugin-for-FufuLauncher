@@ -69,7 +69,6 @@ namespace Patterns
         Method SetAnchorMax;
         Method SetPivot;
         Method SetText;
-        Method SetAlignment;
         Method GetFontSize;
         Method SetFontSize;
         Method SetRaycast;
@@ -146,7 +145,6 @@ namespace Patterns
         {0x150E5A20, "48 83 EC 28 48 8D 44 24 20 48 89 10 48 89 C2 E8 CC 98 3E EB 90 48 83 C4 28 C3 66 0F 1F 44 00 00"}, // SetAnchorMax
         {0x150E5CA0, "48 83 EC 28 48 8D 44 24 20 48 89 10 48 89 C2 E8 4C B1 3E EB 90 48 83 C4 28 C3 66 0F 1F 44 00 00"}, // SetPivot
         {0xE52B970, "56 57 53 48 83 EC 20 48 8D B9 18 01 00 00 48 85 D2 74 58 83 7A 10 00 48 8B 81 18 01 00 00 74 52"}, // SetText
-        {0xE52B940, "39 91 F0 00 00 00 75 01 C3 89 91 F0 00 00 00 E9 4C E4 FF FF 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetAlignment
         {0xE52C8D0, "8B 81 E8 00 00 00 C3 66 0F 1F 84 00 00 00 00 00 80 B9 10 01 00 00 00 0F 84 B3 D4 FF FF C3 66 90"}, // GetFontSize
         {0xE52B590, "39 91 E8 00 00 00 75 01 C3 89 91 E8 00 00 00 E9 FC E7 FF FF 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetFontSize
         {0x151A85C0, "88 51 34 C3 66 66 66 2E 0F 1F 84 00 00 00 00 00 8A 41 50 C3 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetRaycast
@@ -221,7 +219,6 @@ namespace Patterns
         {0x150F2F40, "48 83 EC 28 48 8D 44 24 20 48 89 10 48 89 C2 E8 4C 41 3D EB 90 48 83 C4 28 C3 66 0F 1F 44 00 00"}, // SetAnchorMax
         {0x150F31C0, "48 83 EC 28 48 8D 44 24 20 48 89 10 48 89 C2 E8 5C 59 3D EB 90 48 83 C4 28 C3 66 0F 1F 44 00 00"}, // SetPivot
         {0xE523A50, "56 57 53 48 83 EC 20 48 8D B9 18 01 00 00 48 85 D2 74 58 83 7A 10 00 48 8B 81 18 01 00 00 74 52"}, // SetText
-        {0xE523370, "39 91 F0 00 00 00 75 01 C3 89 91 F0 00 00 00 E9 9C EE FF FF 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetAlignment
         {0xE5214D0, "8B 81 E8 00 00 00 C3 66 0F 1F 84 00 00 00 00 00 56 57 48 81 EC A8 00 00 00 44 0F 29 9C 24 90 00"}, // GetFontSize
         {0xE523A30, "39 91 E8 00 00 00 75 01 C3 89 91 E8 00 00 00 E9 DC E7 FF FF 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetFontSize
         {0x151B57F0, "88 51 34 C3 66 66 66 2E 0F 1F 84 00 00 00 00 00 8A 41 50 C3 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetRaycast

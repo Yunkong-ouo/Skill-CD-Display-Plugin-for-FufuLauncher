@@ -94,7 +94,7 @@ namespace SkillCooldown
         SetVec3 g_SetPosition = nullptr, g_SetAnchoredPosition3D = nullptr, g_SetScale = nullptr;
         SetVec2 g_SetSize = nullptr, g_AnchorMin = nullptr, g_AnchorMax = nullptr, g_Pivot = nullptr;
         SetObject g_SetText = nullptr;
-        SetInt g_Alignment = nullptr, g_SetFontSize = nullptr;
+        SetInt g_SetFontSize = nullptr;
         GetCount g_GetFontSize = nullptr;
         SetupCharges g_SetupCharges = nullptr;
         FindTransform g_FindTransform = nullptr;
@@ -686,7 +686,7 @@ namespace SkillCooldown
             RemoveText(view);
             view.text = CloneOverlay(source, parent, source);
             if (!view.text) { view.failedTemplate = source; return false; }
-            g_Alignment(view.text, 4, nullptr); // MiddleCenter, inherited native font/material.
+            // Keep the swap timer's native alignment and font size on the clone.
             g_SetEnabled(view.text, true, nullptr);
             void* transform = g_Transform(view.text, nullptr);
             if (!Alive(transform)) { RemoveText(view); view.failedTemplate = source; return false; }
@@ -2543,7 +2543,7 @@ namespace SkillCooldown
         LOAD(TransformPoint, g_TransformPoint); LOAD(SetScale, g_SetScale); LOAD(SetSize, g_SetSize);
         LOAD(InverseTransformPoint, g_InversePoint);
         LOAD(SetAnchorMin, g_AnchorMin); LOAD(SetAnchorMax, g_AnchorMax); LOAD(SetPivot, g_Pivot);
-        LOAD(SetText, g_SetText); LOAD(SetAlignment, g_Alignment); LOAD(SetRaycast, g_SetRaycast);
+        LOAD(SetText, g_SetText); LOAD(SetRaycast, g_SetRaycast);
         LOAD(GetFontSize, g_GetFontSize); LOAD(SetFontSize, g_SetFontSize);
         LOAD(FindTransform, g_FindTransform); LOAD(ComponentByType, g_ComponentByType);
         LOAD(ComponentByName, g_ComponentByName); LOAD(SetMaskFill, g_SetMaskFill);
