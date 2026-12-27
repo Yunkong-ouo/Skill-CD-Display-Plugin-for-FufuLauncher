@@ -6,11 +6,6 @@ on:
   pull_request:
     branches: [master]
   workflow_dispatch:
-    inputs:
-      version:
-        description: 'Three-part version such as 1.1.0'
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -36,10 +31,8 @@ jobs:
 
       - name: Resolve version and tag
         id: version
-        env:
-          REQUESTED_VERSION: ${{ inputs.version }}
         run: |
-          $release = ./scripts/Get-ReleaseVersion.ps1 -Version $env:REQUESTED_VERSION
+          $release = ./scripts/Get-ReleaseVersion.ps1
           "version=$($release.Version)" >> $env:GITHUB_OUTPUT
           "tag=$($release.Tag)" >> $env:GITHUB_OUTPUT
 
@@ -51,17 +44,13 @@ jobs:
           "MSBUILD_PATH=$msbuild" >> $env:GITHUB_ENV
 
       - name: Build Release x64
-        env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
-        run: ./build.ps1 -MSBuildPath $env:MSBUILD_PATH -Version $env:RELEASE_VERSION
+        run: ./build.ps1 -MSBuildPath $env:MSBUILD_PATH
 
       - name: Compress DLL with UPX and verify integrity and loading
         run: ./scripts/Compress-Release.ps1
 
       - name: Create release package
-        env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
-        run: ./publish.ps1 -Version $env:RELEASE_VERSION -DllPath ./obj/release/DisplayCD.dll
+        run: ./publish.ps1 -DllPath ./obj/release/DisplayCD.dll
 
       - name: Verify package, versions and checksums
         env:
@@ -78,7 +67,7 @@ jobs:
 
   release:
     needs: build
-    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'branch' && inputs.version != ''
+    if: github.event_name == 'workflow_dispatch' && github.ref_type == 'branch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

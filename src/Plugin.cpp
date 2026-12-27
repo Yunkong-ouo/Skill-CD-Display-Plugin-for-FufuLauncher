@@ -1,5 +1,6 @@
 // Copyright (c) FufuLauncher Dev Team. AGPL-3.0.
 #include "Config.h"
+#include "PluginVersion.g.h"
 #include "Support.h"
 #include "HookSetupGuard.h"
 #include "SkillCooldown/SkillCooldown.h"
@@ -31,7 +32,7 @@ namespace
                 if (!guard) { Support::Log("Inactive: timed out waiting for shared hook setup."); return 0; }
                 if (!SkillCooldown::Init(executableName)) return 0;
             }
-            Support::Log("DisplayCD " DISPLAYCD_VERSION " initialized.");
+            Support::Log("DisplayCD " PLUGIN_VERSION " initialized.");
             const auto error = Config::Watch(config);
             char message[112]{};
             sprintf_s(message, "Configuration watcher stopped (Win32 error %lu). Keeping the last settings.", error);

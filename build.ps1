@@ -1,7 +1,6 @@
-param([ValidateSet('Release','Debug')][string]$Configuration='Release', [string]$MSBuildPath='', [string]$Version='')
+param([ValidateSet('Release','Debug')][string]$Configuration='Release', [string]$MSBuildPath='')
 $ErrorActionPreference='Stop'
-if (-not $Version) { $Version=(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'store/metadata.json') -Raw | ConvertFrom-Json).version }
-if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Build version must have exactly three numeric components.' }
+$version=(& (Join-Path $PSScriptRoot 'scripts/Get-ReleaseVersion.ps1')).Version
 if (-not $MSBuildPath) {
     $command=Get-Command MSBuild.exe -ErrorAction SilentlyContinue
     if ($command) { $MSBuildPath=$command.Source }
@@ -9,5 +8,8 @@ if (-not $MSBuildPath) {
         $MSBuildPath='C:\VSTool\VSBuildTools2026\MSBuild\Current\Bin\MSBuild.exe'
     } else { throw 'Install the Visual Studio C++ tools and Windows SDK, or pass -MSBuildPath.' }
 }
-& $MSBuildPath (Join-Path $PSScriptRoot 'DisplayCD.sln') /m "/p:Configuration=$Configuration" /p:Platform=x64 "/p:DisplayCDVersion=$Version" /nologo /v:minimal
+& $MSBuildPath (Join-Path $PSScriptRoot 'DisplayCD.sln') /m "/p:Configuration=$Configuration" /p:Platform=x64 /nologo /v:minimal
 if ($LASTEXITCODE -ne 0) { throw "DisplayCD build failed ($LASTEXITCODE)." }
+$dll=Join-Path $PSScriptRoot "bin/x64/$Configuration/DisplayCD.dll"
+$info=[Diagnostics.FileVersionInfo]::GetVersionInfo($dll)
+if ($info.ProductVersion -cne $version -or $info.FileVersion -cne $version) { throw 'Built DLL version differs from config.ini.' }

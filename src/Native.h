@@ -8,6 +8,7 @@ namespace Patterns
     struct SkillCooldownLayout
     {
         size_t TeamRows;
+        size_t OnFieldGuid;
         size_t SkillStates;
         size_t AvatarGuid;
         uintptr_t AvatarEntityType;
@@ -69,10 +70,26 @@ namespace Patterns
         Method SetPivot;
         Method SetText;
         Method SetAlignment;
+        Method GetFontSize;
+        Method SetFontSize;
         Method SetRaycast;
         Method SetActive;
         Method IsEnergySkillButtonActive;
         Method GetCanvasGroupAlpha;
+        Method InitEnergyProgress;
+        Method GetParent;
+        Method SetShowProgress;
+        Method SetShowEnergyEff;
+        Method SetEnergyFull;
+        Method HideRowBurst;
+        Method RefreshQte;
+        Method LateUpdateTeam;
+        Method GetQteCanvasGroup;
+        Method SetCanvasGroupAlpha;
+        Method GetBlocksRaycasts;
+        Method SetBlocksRaycasts;
+        Method GetActiveSelf;
+        Method GetLocalScale;
         Method GetBurstEnergy;
         Method GetChildComponents;
         Method GetBaseType;
@@ -91,7 +108,7 @@ namespace Patterns
     // 7.3 CN dump and the matching YuanShen.exe, including Unity icalls.
     inline constexpr SkillCooldownProfile SkillCooldownCN73{
         "CN 7.3", L"YuanShen.exe", 0x6B0FE040, 0x164BE000, 0x59A9A80, 0x570A3B0,
-        {0x4C8, 0x2A0, 0x580, 0x5715090, 0xD0, 0x18, 0x40, 0x84, 0x140, 0x10, 0x258, 0x7B0, 0x528, 0x5697A18},
+        {0x4C8, 0x6A0, 0x2A0, 0x580, 0x5715090, 0xD0, 0x18, 0x40, 0x84, 0x140, 0x10, 0x258, 0x7B0, 0x528, 0x5697A18},
         {0x14C13930, "48 85 C9 0F 85 D7 FC 87 EB 31 C0 C3 0F 1F 40 00 55 41 57 41 56 41 54 56 57 53 48 83 EC 70 48 8D"}, // StringNew
         {0xE2FB4F0, "41 57 41 56 56 57 55 53 48 83 EC 28 80 3D CD 47 3D F7 01 0F 84 22 02 00 00 48 8B 81 D8 00 00 00"}, // SetupCharges
         {0x4D3860, "40 53 48 83 EC 20 48 8B D9 48 85 C9 0F 84 85 00 00 00 E8 99 93 FF FF 48 85 C0 74 7B 48 8B 40 40"}, // GameObjectTransform
@@ -130,10 +147,26 @@ namespace Patterns
         {0x150E5CA0, "48 83 EC 28 48 8D 44 24 20 48 89 10 48 89 C2 E8 4C B1 3E EB 90 48 83 C4 28 C3 66 0F 1F 44 00 00"}, // SetPivot
         {0xE52B970, "56 57 53 48 83 EC 20 48 8D B9 18 01 00 00 48 85 D2 74 58 83 7A 10 00 48 8B 81 18 01 00 00 74 52"}, // SetText
         {0xE52B940, "39 91 F0 00 00 00 75 01 C3 89 91 F0 00 00 00 E9 4C E4 FF FF 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetAlignment
+        {0xE52C8D0, "8B 81 E8 00 00 00 C3 66 0F 1F 84 00 00 00 00 00 80 B9 10 01 00 00 00 0F 84 B3 D4 FF FF C3 66 90"}, // GetFontSize
+        {0xE52B590, "39 91 E8 00 00 00 75 01 C3 89 91 E8 00 00 00 E9 FC E7 FF FF 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetFontSize
         {0x151A85C0, "88 51 34 C3 66 66 66 2E 0F 1F 84 00 00 00 00 00 8A 41 50 C3 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetRaycast
         {0x4C95C0, "48 89 5C 24 08 57 48 83 EC 20 0F B6 FA 48 8B D9 48 85 C9 74 22 E8 36 36 00 00 48 85 C0 74 18 40"}, // SetActive
         {0xBF54F70, "56 48 83 EC 20 48 89 CA 80 3D DE 83 73 F9 01 74 62 48 8B 72 50 48 85 F6 74 42 48 83 7E 10 00 74"}, // IsEnergySkillButtonActive
         {0x4CE250, "40 53 48 83 EC 20 48 8B D9 48 85 C9 74 15 E8 AD E9 FF FF 48 85 C0 74 0B F3 0F 10 40 50 48 83 C4"}, // GetCanvasGroupAlpha
+        {0xE2FC210, "56 57 53 48 83 EC 40 0F 29 74 24 30 0F 28 F1 48 89 CE 80 3D BA 3A 3D F7 01 0F 84 1F 01 00 00 48"}, // InitEnergyProgress
+        {0x150E6CC0, "E9 8B 78 3E EB 66 66 2E 0F 1F 84 00 00 00 00 00 E9 6B FB ED EB 66 66 2E 0F 1F 84 00 00 00 00 00"}, // GetParent
+        {0xE2FA670, "56 57 48 83 EC 28 41 89 D0 48 89 CF 80 3D 3B 56 3D F7 01 74 68 44 88 87 31 01 00 00 48 8B 07 48"}, // SetShowProgress
+        {0xE2FB1A0, "56 57 48 83 EC 28 41 89 D0 48 89 CF 80 3D 17 4B 3D F7 01 74 72 44 88 87 32 01 00 00 48 8B 07 48"}, // SetShowEnergyEff
+        {0xE2FA910, "41 56 56 57 53 48 83 EC 28 89 D3 48 89 CE 80 3D A0 53 3D F7 01 0F 84 89 01 00 00 48 8B 8E 28 01"}, // SetEnergyFull
+        {0xBF54650, "56 57 48 83 EC 28 48 89 CE 80 3D F5 8C 73 F9 01 0F 84 C3 00 00 00 48 8B 56 50 48 85 D2 74 57 48"}, // HideRowBurst
+        {0xBF5A020, "56 57 48 83 EC 28 48 89 CE 48 8B 05 60 38 79 F9 80 3D 4E 33 73 F9 01 0F 84 F5 01 00 00 48 8B 88"}, // RefreshQte
+        {0x100EE9A0, "56 48 83 EC 20 80 3D 7E 49 5B F5 01 0F 84 80 00 00 00 80 3D D3 48 5B F5 01 0F 84 9E 00 00 00 80"}, // LateUpdateTeam
+        {0xBF552A0, "56 48 83 EC 20 80 3D B6 80 73 F9 01 74 3A 48 8B 81 C0 01 00 00 48 85 C0 74 0D 48 83 78 10 00 74"}, // GetQteCanvasGroup
+        {0x4E1990, "40 53 48 83 EC 30 0F 29 74 24 20 0F 28 F1 48 8B D9 48 85 C9 74 1F E8 65 B2 FE FF 48 85 C0 74 15"}, // SetCanvasGroupAlpha
+        {0x4E1C30, "40 53 48 83 EC 20 48 8B D9 48 85 C9 74 14 E8 CD AF FE FF 48 85 C0 74 0A 0F B6 40 55 48 83 C4 20"}, // GetBlocksRaycasts
+        {0x4E2120, "48 89 5C 24 08 57 48 83 EC 20 0F B6 FA 48 8B D9 48 85 C9 74 22 E8 D6 AA FE FF 48 85 C0 74 18 40"}, // SetBlocksRaycasts
+        {0x150D0900, "E9 9B 2E 40 EB 66 66 2E 0F 1F 84 00 00 00 00 00 E9 4B 51 40 EB 66 66 2E 0F 1F 84 00 00 00 00 00"}, // GetActiveSelf
+        {0x150E8D80, "E9 8B 5A 3E EB 66 66 2E 0F 1F 84 00 00 00 00 00 E9 EB 59 3E EB 66 66 2E 0F 1F 84 00 00 00 00 00"}, // GetLocalScale
         {0xFC0A930, "56 48 83 EC 60 0F 29 74 24 50 48 89 CE 80 3D D4 D0 A8 F5 01 0F 84 84 00 00 00 48 8B 86 40 01 00"}, // GetBurstEnergy
         {0x150D0780, "48 83 EC 38 44 88 44 24 20 48 C7 44 24 30 00 00 00 00 C6 44 24 28 00 45 31 C0 41 B1 01 E8 5E 8F"}, // GetChildComponents
         {0x150E2380, "E9 AB 0B F7 EA 66 66 2E 0F 1F 84 00 00 00 00 00 E9 BB 73 F7 EC 66 66 2E 0F 1F 84 00 00 00 00 00"}, // GetBaseType
@@ -150,7 +183,7 @@ namespace Patterns
     // International 7.3.0, verified against GenshinImpact.exe.
     inline constexpr SkillCooldownProfile SkillCooldownOS73{
         "OS 7.3", L"GenshinImpact.exe", 0x6B0FEFC5, 0x164CB000, 0x59A3B58, 0x57039D8,
-        {0x5F0, 0x2C0, 0x578, 0x570FC10, 0xD0, 0x10, 0x74, 0x5C, 0x168, 0x38, 0x148, 0x280, 0x560, 0x564B3FF},
+        {0x5F0, 0x6E0, 0x2C0, 0x578, 0x570FC10, 0xD0, 0x10, 0x74, 0x5C, 0x168, 0x38, 0x148, 0x280, 0x560, 0x564B3FF},
         {0x14C230A0, "48 85 C9 0F 85 A7 85 86 EB 31 C0 C3 0F 1F 40 00 55 41 57 41 56 41 54 56 57 53 48 83 EC 70 48 8D"}, // StringNew
         {0xE2F2A30, "41 57 41 56 56 57 55 53 48 83 EC 28 80 3D 72 84 38 F7 01 0F 84 15 02 00 00 48 8B 81 D8 00 00 00"}, // SetupCharges
         {0x4D1090, "40 53 48 83 EC 20 48 8B D9 48 85 C9 0F 84 85 00 00 00 E8 69 38 FF FF 48 85 C0 74 7B 48 8B 40 40"}, // GameObjectTransform
@@ -188,11 +221,27 @@ namespace Patterns
         {0x150F2F40, "48 83 EC 28 48 8D 44 24 20 48 89 10 48 89 C2 E8 4C 41 3D EB 90 48 83 C4 28 C3 66 0F 1F 44 00 00"}, // SetAnchorMax
         {0x150F31C0, "48 83 EC 28 48 8D 44 24 20 48 89 10 48 89 C2 E8 5C 59 3D EB 90 48 83 C4 28 C3 66 0F 1F 44 00 00"}, // SetPivot
         {0xE523A50, "56 57 53 48 83 EC 20 48 8D B9 18 01 00 00 48 85 D2 74 58 83 7A 10 00 48 8B 81 18 01 00 00 74 52"}, // SetText
-        {0xE523A30, "39 91 E8 00 00 00 75 01 C3 89 91 E8 00 00 00 E9 DC E7 FF FF 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetAlignment
+        {0xE523370, "39 91 F0 00 00 00 75 01 C3 89 91 F0 00 00 00 E9 9C EE FF FF 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetAlignment
+        {0xE5214D0, "8B 81 E8 00 00 00 C3 66 0F 1F 84 00 00 00 00 00 56 57 48 81 EC A8 00 00 00 44 0F 29 9C 24 90 00"}, // GetFontSize
+        {0xE523A30, "39 91 E8 00 00 00 75 01 C3 89 91 E8 00 00 00 E9 DC E7 FF FF 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetFontSize
         {0x151B57F0, "88 51 34 C3 66 66 66 2E 0F 1F 84 00 00 00 00 00 8A 41 50 C3 66 66 66 2E 0F 1F 84 00 00 00 00 00"}, // SetRaycast
         {0x4C12D0, "48 89 5C 24 08 57 48 83 EC 20 0F B6 FA 48 8B D9 48 85 C9 74 22 E8 26 36 00 00 48 85 C0 74 18 40"}, // SetActive
         {0xBF50BC0, "56 48 83 EC 20 48 89 CA 80 3D 1E A3 77 F9 01 74 62 48 8B 72 50 48 85 F6 74 42 48 83 7E 10 00 74"}, // IsEnergySkillButtonActive
         {0x4C5F50, "40 53 48 83 EC 20 48 8B D9 48 85 C9 74 15 E8 AD E9 FF FF 48 85 C0 74 0B F3 0F 10 40 50 48 83 C4"}, // GetCanvasGroupAlpha
+        {0xE2F21B0, "56 57 53 48 83 EC 40 0F 29 74 24 30 0F 28 F1 48 89 CE 80 3D E2 8C 38 F7 01 0F 84 1C 01 00 00 48"}, // InitEnergyProgress
+        {0x150F41E0, "E9 6B 20 3D EB 66 66 2E 0F 1F 84 00 00 00 00 00 E9 8B A4 EC EB 66 66 2E 0F 1F 84 00 00 00 00 00"}, // GetParent
+        {0xE2F0EE0, "56 57 48 83 EC 28 41 89 D0 48 89 CF 80 3D A0 9F 38 F7 01 74 68 44 88 87 31 01 00 00 48 8B 07 48"}, // SetShowProgress
+        {0xE2F2030, "56 57 48 83 EC 28 41 89 D0 48 89 CF 80 3D 73 8E 38 F7 01 74 72 44 88 87 32 01 00 00 48 8B 07 48"}, // SetShowEnergyEff
+        {0xE2F1150, "41 56 56 57 53 48 83 EC 28 89 D3 48 89 CE 80 3D 3E 9D 38 F7 01 0F 84 89 01 00 00 48 8B 8E 28 01"}, // SetEnergyFull
+        {0xBF4BFC0, "56 57 48 83 EC 28 48 89 CE 80 3D FD EE 77 F9 01 0F 84 C3 00 00 00 48 8B 56 50 48 85 D2 74 57 48"}, // HideRowBurst
+        {0xBF4C790, "56 57 48 83 EC 28 48 89 CE 48 8B 05 B0 A0 79 F9 80 3D 23 E7 77 F9 01 0F 84 F5 01 00 00 48 8B 88"}, // RefreshQte
+        {0x1009D630, "56 48 83 EC 20 80 3D F2 E4 5C F5 01 0F 84 80 00 00 00 80 3D 31 E7 5C F5 01 0F 84 9E 00 00 00 80"}, // LateUpdateTeam
+        {0xBF4C170, "56 48 83 EC 20 80 3D 82 ED 77 F9 01 74 3A 48 8B 81 C0 01 00 00 48 85 C0 74 0D 48 83 78 10 00 74"}, // GetQteCanvasGroup
+        {0x4DC910, "40 53 48 83 EC 30 0F 29 74 24 20 0F 28 F1 48 8B D9 48 85 C9 74 1F E8 E5 7F FE FF 48 85 C0 74 15"}, // SetCanvasGroupAlpha
+        {0x4DCBB0, "40 53 48 83 EC 20 48 8B D9 48 85 C9 74 14 E8 4D 7D FE FF 48 85 C0 74 0A 0F B6 40 55 48 83 C4 20"}, // GetBlocksRaycasts
+        {0x4DD0A0, "48 89 5C 24 08 57 48 83 EC 20 0F B6 FA 48 8B D9 48 85 C9 74 22 E8 56 78 FE FF 48 85 C0 74 18 40"}, // SetBlocksRaycasts
+        {0x150DDE80, "E9 4B 31 3F EB 66 66 2E 0F 1F 84 00 00 00 00 00 E9 EB 35 3F EB 66 66 2E 0F 1F 84 00 00 00 00 00"}, // GetActiveSelf
+        {0x150F62A0, "E9 6B 02 3D EB 66 66 2E 0F 1F 84 00 00 00 00 00 E9 CB 01 3D EB 66 66 2E 0F 1F 84 00 00 00 00 00"}, // GetLocalScale
         {0xFBEDE60, "56 48 83 EC 60 0F 29 74 24 50 48 89 CE 80 3D 8B D5 A5 F5 01 0F 84 84 00 00 00 48 8B 86 68 01 00"}, // GetBurstEnergy
         {0x150DDD00, "48 83 EC 38 44 88 44 24 20 48 C7 44 24 30 00 00 00 00 C6 44 24 28 00 45 31 C0 41 B1 01 E8 EE 36"}, // GetChildComponents
         {0x150EF8C0, "E9 DB 38 F6 EA 66 66 2E 0F 1F 84 00 00 00 00 00 E9 5B 0E F6 EC 66 66 2E 0F 1F 84 00 00 00 00 00"}, // GetBaseType

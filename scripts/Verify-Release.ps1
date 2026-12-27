@@ -4,19 +4,16 @@ param(
     [switch]$RequireCompression
 )
 $ErrorActionPreference='Stop'
-$metadata=Get-Content -LiteralPath (Join-Path $Directory 'metadata.json') -Raw | ConvertFrom-Json
+$version=(& (Join-Path $PSScriptRoot 'Get-ReleaseVersion.ps1')).Version
 $hashes=Get-Content -LiteralPath (Join-Path $Directory 'package-hashes.json') -Raw | ConvertFrom-Json
-if ($metadata.version -ne $ExpectedVersion -or $hashes.version -ne $ExpectedVersion) { throw 'Release versions differ.' }
-if ($metadata.id -ne $hashes.id -or $metadata.dll_file_name -ne 'DisplayCD.dll') { throw 'Plugin identity differs.' }
-if ($metadata.archive_file_name -ne "DisplayCD-$ExpectedVersion.zip") { throw 'Release archive name differs.' }
-$archive=Join-Path $Directory $metadata.archive_file_name
+if ($version -cne $ExpectedVersion -or $hashes.version -cne $version) { throw 'Release versions differ.' }
+if ($hashes.archive_file_name -cne "DisplayCD-$version.zip") { throw 'Release archive name differs.' }
+$archive=Join-Path $Directory $hashes.archive_file_name
 if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $hashes.archive_sha256) { throw 'Archive checksum mismatch.' }
-if ((Get-FileHash -LiteralPath (Join-Path $Directory 'install.lua') -Algorithm SHA256).Hash -ne $hashes.installer_sha256) { throw 'Installer checksum mismatch.' }
-Add-Type -AssemblyName System.IO.Compression
 $zip=[IO.Compression.ZipFile]::OpenRead([IO.Path]::GetFullPath($archive))
 try {
     $expected=@('DisplayCD.dll','config.ini')
-    if (@(Compare-Object $expected @($zip.Entries.FullName)).Count) {
+    if ($zip.Entries.Count -ne 2 -or @(Compare-Object $expected @($zip.Entries.FullName) -CaseSensitive).Count) {
         throw 'ZIP must contain root-level DisplayCD.dll and config.ini only; do not wrap them in a version directory.'
     }
     $stream=$zip.GetEntry('DisplayCD.dll').Open()
@@ -28,12 +25,10 @@ try {
     $pe=[BitConverter]::ToInt32($dll,60)
     if ($pe -lt 0 -or $pe+26 -ge $dll.Length -or [BitConverter]::ToUInt32($dll,$pe) -ne 0x4550 -or
         [BitConverter]::ToUInt16($dll,$pe+4) -ne 0x8664 -or -not ([BitConverter]::ToUInt16($dll,$pe+22) -band 0x2000)) { throw 'Release DLL is not an x64 PE DLL.' }
-    $reader=[IO.StreamReader]::new($zip.GetEntry('config.ini').Open())
-    try { $config=$reader.ReadToEnd() } finally { $reader.Dispose() }
-    $general=[regex]::Match($config,'(?ms)^\[General\]\s*\r?\n(?<body>.*?)(?=^\[|\z)')
-    $version=[regex]::Match($general.Groups['body'].Value,'(?m)^Version\s*=\s*(\S+)\s*$').Groups[1].Value
-    if ($version -ne $ExpectedVersion) { throw 'Packaged config version differs.' }
-    if ($general.Groups['body'].Value -notmatch '(?m)^File\s*=\s*DisplayCD\.dll\s*$') { throw 'Packaged configuration DLL filename differs.' }
+    $stream=$zip.GetEntry('config.ini').Open()
+    try { $configHash=(Get-FileHash -InputStream $stream -Algorithm SHA256).Hash } finally { $stream.Dispose() }
+    $source=Join-Path (Split-Path -Parent $PSScriptRoot) 'config.ini'
+    if ($configHash -cne (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash) { throw 'Packaged config.ini differs from repository defaults.' }
 } finally { $zip.Dispose() }
 $compressionPath=Join-Path $Directory 'compression.json'
 if ($RequireCompression -and -not (Test-Path -LiteralPath $compressionPath)) { throw 'Compression verification record is missing.' }

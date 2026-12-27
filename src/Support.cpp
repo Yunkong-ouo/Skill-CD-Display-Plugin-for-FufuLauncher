@@ -80,7 +80,11 @@ namespace Support
         if (!length || length >= longPath.size()) return false;
         longPath.resize(length);
         const auto name = std::filesystem::path(longPath).filename().wstring();
+        // Optional peers can already be observing SetActive. The unmodified
+        // entry above requires no other module, plugin directory or load order.
         if (_wcsicmp(name.c_str(), L"FufuLauncher.UnlockerIsland.dll") != 0 &&
+            _wcsicmp(name.c_str(), L"MainPlugin.dll") != 0 &&
+            _wcsicmp(name.c_str(), L"GamepadCustomPlugin.dll") != 0 &&
             _wcsicmp(name.c_str(), L"DetachedRuntime.dll") != 0 &&
             _wcsicmp(name.c_str(), L"MainUICustomizer.dll") != 0)
         {
@@ -95,8 +99,7 @@ namespace Support
         if (!VirtualQuery(target, &info, sizeof(info)) || info.State != MEM_COMMIT ||
             (info.Protect & (PAGE_GUARD | PAGE_NOACCESS)) ||
             !(info.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE | PAGE_EXECUTE_WRITECOPY))) return false;
-        // MainUICustomizer observes activation and forwards the original request.
-        // Keep the public entry so every broker/observer still receives our calls.
+        // Keep the public entry so all observers receive the original request.
         return GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_PIN,
             static_cast<LPCWSTR>(target), &owner) != FALSE;
     }

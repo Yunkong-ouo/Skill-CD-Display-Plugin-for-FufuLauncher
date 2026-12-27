@@ -1,7 +1,10 @@
 // Copyright (c) FufuLauncher Dev Team. AGPL-3.0.
 #include "Config.h"
 #include <Windows.h>
+#include <algorithm>
 #include <atomic>
+#include <charconv>
+#include <cmath>
 #include <memory>
 #include <sstream>
 #include <cctype>
@@ -10,7 +13,39 @@ namespace Config
 {
     namespace
     {
-        std::atomic<unsigned> current{15};
+        std::atomic<Settings> current{Settings{}};
+
+        struct ToggleOption
+        {
+            const char* section;
+            bool Settings::* field;
+        };
+        constexpr ToggleOption toggles[] = {
+            {"showelementalskillcd", &Settings::elementalSkill},
+            {"showelementalburstcd", &Settings::elementalBurst},
+            {"showchargeindicators", &Settings::chargeIndicators},
+            {"showelementalburstenergy", &Settings::burstEnergy},
+            {"alwaysshowelementalbursticon", &Settings::alwaysShowBurstIcon},
+            {"showonfieldcharacter", &Settings::showOnFieldCharacter},
+        };
+
+        struct NumberOption
+        {
+            const char* section;
+            float Style::* field;
+            float minimum = 0.0f;
+            float maximum = 1.0f;
+        };
+        constexpr NumberOption numbers[] = {
+            {"burstbackdropalpha", &Style::burstBackdropAlpha},
+            {"burstfullringcoolingalpha", &Style::burstFullRingCoolingAlpha},
+            {"bursticoncoolingalpha", &Style::burstIconCoolingAlpha},
+            {"cooldowntrackalpha", &Style::trackAlpha},
+            {"cooldownringlift", &Style::ringLift},
+            {"cooldowntextalpha", &Style::textAlpha},
+            {"cooldowntextscale", &Style::textScale, 0.25f, 2.5f},
+        };
+
         std::string Trim(std::string value)
         {
             const auto first = value.find_first_not_of(" \t\r\n");
@@ -22,12 +57,25 @@ namespace Config
             for (auto& c : value) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
             return value;
         }
-        bool Boolean(std::string value, bool fallback)
+        void ParseValue(Settings& settings, const std::string& section, const std::string& value)
         {
-            value = Lower(Trim(value.substr(0, value.find_first_of(";#"))));
-            if (value == "1" || value == "true") return true;
-            if (value == "0" || value == "false") return false;
-            return fallback;
+            for (const auto& option : toggles)
+            {
+                if (section != option.section) continue;
+                if (value == "1" || value == "true") settings.*option.field = true;
+                else if (value == "0" || value == "false") settings.*option.field = false;
+                return;
+            }
+            for (const auto& option : numbers)
+            {
+                if (section != option.section) continue;
+                float number = 0;
+                const char* end = value.data() + value.size();
+                const auto parsed = std::from_chars(value.data(), end, number);
+                if (parsed.ec == std::errc{} && parsed.ptr == end && std::isfinite(number))
+                    settings.style.*option.field = std::clamp(number, option.minimum, option.maximum);
+                return;
+            }
         }
 
         bool ChangedFile(const BYTE* buffer, const std::wstring& name)
@@ -59,25 +107,19 @@ namespace Config
         std::string line, section;
         while (std::getline(stream, line))
         {
-            line = Trim(line);
-            if (line.empty() || line[0] == ';' || line[0] == '#') continue;
+            line = Trim(line.substr(0, line.find_first_of(";#")));
+            if (line.empty()) continue;
             if (line.front() == '[' && line.back() == ']')
             { section = Lower(Trim(line.substr(1, line.size() - 2))); continue; }
             const auto equal = line.find('=');
             if (equal == std::string::npos || Lower(Trim(line.substr(0, equal))) != "value") continue;
-            const auto value = line.substr(equal + 1);
-            if (section == "showelementalskillcd") result.elementalSkill = Boolean(value, result.elementalSkill);
-            else if (section == "showelementalburstcd") result.elementalBurst = Boolean(value, result.elementalBurst);
-            else if (section == "showchargeindicators") result.chargeIndicators = Boolean(value, result.chargeIndicators);
-            else if (section == "showelementalburstenergy") result.burstEnergy = Boolean(value, result.burstEnergy);
-            else if (section == "alwaysshowelementalbursticon") result.alwaysShowBurstIcon = Boolean(value, result.alwaysShowBurstIcon);
+            ParseValue(result, section, Lower(Trim(line.substr(equal + 1))));
         }
         return result;
     }
     Settings Get()
     {
-        const auto bits = current.load(std::memory_order_relaxed);
-        return {bool(bits & 1), bool(bits & 2), bool(bits & 4), bool(bits & 8), bool(bits & 16)};
+        return current.load(std::memory_order_relaxed);
     }
     unsigned long Reload(const std::filesystem::path& path)
     {
@@ -96,11 +138,8 @@ namespace Config
                 text.append(buffer, count);
             }
         }
-        const auto settings = Parse(std::move(text));
-        current.store(unsigned(settings.elementalSkill) | (unsigned(settings.elementalBurst) << 1) |
-            (unsigned(settings.chargeIndicators) << 2) | (unsigned(settings.burstEnergy) << 3) |
-            (unsigned(settings.alwaysShowBurstIcon) << 4),
-            std::memory_order_relaxed);
+        if (text.empty()) return ERROR_HANDLE_EOF;
+        current.store(Parse(std::move(text)), std::memory_order_relaxed);
         return ERROR_SUCCESS;
     }
 
